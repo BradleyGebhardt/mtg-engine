@@ -19,6 +19,7 @@ pub fn fetch_cards_filtered(query: Option<String>) -> Result<Vec<Card>, Box<dyn 
 
     let mut builder = SqlBuilder::default();
     let where_clause = builder.build(&ast)?;
+
     let params = &builder.params;
 
     let conn = Connection::open("AllPrintings.sqlite")?;

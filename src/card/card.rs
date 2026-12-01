@@ -1,5 +1,5 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use std::fmt::{self, Display};
+use std::fmt;
 use std::str::FromStr;
 use strum_macros::{AsRefStr, EnumString};
 
@@ -19,7 +19,7 @@ pub struct Card {
 
 impl fmt::Display for Card {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} :: {} :: {:?}", self.name, self.text, self.colors)
+        write!(f, "{} :: \n{}\n{:?}", self.name, self.text, self.colors)
     }
 }
 
