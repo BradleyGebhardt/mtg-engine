@@ -16,6 +16,7 @@ strum_macros = "0.28.0"
 
 open_gpui = { package = "open-gpui", version = "0.2.0" }
 open_gpui_platform = { package = "open-gpui-platform", version = "0.2.0", features = ["font-kit", "runtime_shaders"] }
+gtk4 = "0.11.5"
 [target.'cfg(target_os = "linux")'.dependencies]
 open_gpui_platform = { package = "open-gpui-platform", version = "0.2.0", features = ["wayland", "x11"] }
 

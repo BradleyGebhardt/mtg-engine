@@ -1,7 +1,7 @@
 mod card;
 mod db;
-mod query;
 mod gui;
+mod query;
 
 use db::db::fetch_cards_filtered;
 
@@ -9,8 +9,9 @@ use std::error::Error;
 
 use clap::Parser;
 
-use open_gpui::{App, Context, Entity, Render, Window, div, prelude::*, rgb};
-use open_gpui_platform::application;
+use gtk::prelude::*;
+use gtk::{Application, ApplicationWindow, glib, Button, Calendar, Grid};
+use gtk4 as gtk;
 
 #[derive(Parser, Debug)]
 #[command(version, about)]
@@ -22,73 +23,51 @@ struct Args {
     gui: bool,
 }
 
-struct Counter {
-    count: usize,
-}
-
-impl Render for Counter {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(format!("Count: {}", self.count))
-            .child(
-                div()
-                    .id("Increment")
-                    .px_3()
-                    .py_1()
-                    .bg(rgb(0x3b82f6))
-                    .hover(|style| style.bg(rgb(0x2563eb)))
-                    .rounded_md()
-                    .cursor_pointer()
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.count += 1;
-                        cx.notify();
-                    }))
-                    .child("Add"),
-            )
-    }
-}
-
-struct Hello {
-    counter: Entity<Counter>,
-}
-
-impl Hello {
-    fn new(cx: &mut Context<Self>) -> Self {
-        Self {
-            counter: cx.new(|_| Counter { count: 0 }),
-        }
-    }
-}
-
-impl Render for Hello {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .bg(rgb(0x1e1e2e))
-            .text_color(rgb(0xffffff))
-            .p_4()
-            .flex()
-            .flex_col()
-            .gap_4()
-            .child("Hello from Open GPUI")
-            .child(self.counter.clone())
-    }
-}
-
 fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
-    let cards = fetch_cards_filtered(args.query)?;
-
     if args.gui {
-        application().run(|cx: &mut App| {
-            cx.open_window(Default::default(), |_, cx| cx.new(Hello::new))
-                .expect("failed to open window");
+        let app = Application::builder()
+            .application_id("org.mtg-engine")
+            .build();
+
+        app.connect_activate(|app| {
+            // We create the main window.
+            let window = ApplicationWindow::builder()
+                .application(app)
+                .default_width(640)
+                .default_height(480)
+                .title("mtg-engine")
+                .build();
+
+            let main_grid = Grid::builder()
+                .row_spacing(16)
+                .column_spacing(16)
+                .build();
+
+            let button = Button::with_label("Click me!");
+            button.connect_clicked(|_| {
+                eprintln!("Clicked!");
+            });
+            main_grid.attach(&button, 0, 0, 1, 1);
+
+            let calendar = Calendar::new();
+            main_grid.attach(&calendar, 0, 1, 1, 3);
+
+            window.set_child(Some(&main_grid));
+
+            // Show the window.
+            window.present();
         });
-    } else if args.json {
+
+        app.run_with_args::<&str>(&[]);
+
+        return Ok(());
+    }
+
+    let cards = fetch_cards_filtered(args.query.clone())?;
+
+    if args.json {
         println!("{}", serde_json::to_string(&cards)?);
     } else {
         for card in cards {
